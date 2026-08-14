@@ -10,6 +10,13 @@ brew install --cask theelderwyrm/tap/mousegestures
 
 (The `brew tap` step is implicit — naming the tap in the install command adds it.)
 
+Already have the app in `/Applications` from a manual download? Homebrew refuses to
+overwrite it. Hand the existing copy over instead, and brew takes it from there:
+
+```sh
+brew install --cask --adopt theelderwyrm/tap/mousegestures
+```
+
 To remove the app but keep its settings:
 
 ```sh
