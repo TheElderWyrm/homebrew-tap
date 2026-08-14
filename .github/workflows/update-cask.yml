@@ -1,0 +1,47 @@
+name: Update cask
+
+# Keeps Casks/*.rb pointed at the latest upstream GitHub release.
+#
+# Three triggers, deliberately:
+#   schedule           — the load-bearing one. Needs no cross-repo credential,
+#                        so it keeps working even if a token elsewhere expires.
+#   repository_dispatch— instant bump; fired by the MouseGestures release
+#                        workflow when it has a TAP_DISPATCH_TOKEN secret.
+#   workflow_dispatch  — manual kick from the Actions tab.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  repository_dispatch:
+    types: [new-release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-cask
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bump mousegestures
+        id: bump
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x scripts/bump-cask.sh
+          scripts/bump-cask.sh Casks/mousegestures.rb TheElderWyrm/MouseGestures MouseGestures.dmg
+
+      - name: Commit
+        if: steps.bump.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/mousegestures.rb
+          git commit -m "mousegestures ${{ steps.bump.outputs.version }}"
+          git push

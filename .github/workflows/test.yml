@@ -1,0 +1,44 @@
+name: Test casks
+
+# Proves the tap is actually installable — the auto-bump workflow can only
+# verify that it wrote a well-formed file, not that Homebrew accepts it.
+
+on:
+  push:
+    paths: ["Casks/**", ".github/workflows/test.yml"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: tap
+
+      # Install the checkout AS the tap, so audit/install exercise this commit
+      # rather than whatever is already published on GitHub.
+      - name: Link checkout into Homebrew as a tap
+        run: |
+          TAPDIR="$(brew --repository)/Library/Taps/theelderwyrm/homebrew-tap"
+          mkdir -p "$(dirname "$TAPDIR")"
+          rm -rf "$TAPDIR"
+          cp -R tap "$TAPDIR"
+          brew tap-info theelderwyrm/tap
+
+      - name: Style
+        run: brew style theelderwyrm/tap
+
+      - name: Audit
+        run: brew audit --cask --online theelderwyrm/tap/mousegestures
+
+      - name: Install and uninstall
+        run: |
+          brew install --cask theelderwyrm/tap/mousegestures
+          test -d /Applications/MouseGestures.app
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" \
+            /Applications/MouseGestures.app/Contents/Info.plist
+          codesign --verify --deep --strict /Applications/MouseGestures.app
+          spctl --assess --type execute -v /Applications/MouseGestures.app
+          brew uninstall --cask theelderwyrm/tap/mousegestures
