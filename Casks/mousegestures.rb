@@ -1,6 +1,6 @@
 cask "mousegestures" do
-  version "1.0.1"
-  sha256 "47a9d8b50be06f9d96e61dfb9554230e24a39cb2d01dcbb6798c9120df19664a"
+  version "1.1.0"
+  sha256 "c30856f8f4715dc2578714b392f4ff5857aa0b1505794b4d17d2d1d2862bd373"
 
   url "https://github.com/TheElderWyrm/MouseGestures/releases/download/v#{version}/MouseGestures.dmg",
       verified: "github.com/TheElderWyrm/MouseGestures/"
